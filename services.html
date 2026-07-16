@@ -1,0 +1,220 @@
+// ===== WhatsApp Business number (update here if it ever changes) =====
+const WHATSAPP_NUMBER = "918891735100";
+
+// ===== Shared service data (used across Home, Services, Portfolio, Contact) =====
+const SERVICES = [
+  {
+    id: "commercial", cam: "CAM 01", name: "Commercial Ads",
+    headline: "Ads that actually stop the scroll",
+    desc: "Commercial shoots built for feeds, not just decks — made to hold attention in the first two seconds.",
+    longDesc: "Scripted and shot for the way people actually watch ads today: fast cuts, clear hooks, made for feed and reel placements. From concept to final edit, tailored to stop the scroll in the first two seconds.",
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10v4a1 1 0 0 0 1 1h2l5 4V5L6 9H4a1 1 0 0 0-1 1Z"/><path d="M15 8a4 4 0 0 1 0 8"/><path d="M18 5a8 8 0 0 1 0 14"/></svg>'
+  },
+  {
+    id: "product", cam: "CAM 02", name: "Product Photography",
+    headline: "Make your product look like #1",
+    desc: "Studio-grade product shoots that make people stop scrolling and tap buy.",
+    longDesc: "Studio-lit product shoots for e-commerce, catalogues, and social — clean cutouts, lifestyle context shots, and detail close-ups that make a product feel worth buying.",
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5 9 5 9-5Z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg>'
+  },
+  {
+    id: "architecture", cam: "CAM 03", name: "Architecture & Interior",
+    headline: "Spaces shot to sell themselves",
+    desc: "Architecture and interior media that shows a space the way it feels to stand in it.",
+    longDesc: "Wide, considered frames that capture how a space feels to walk through, not just what it looks like from the doorway. Built for real estate listings, interior portfolios, and hospitality brands.",
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="1"/><path d="M9 8h1M14 8h1M9 12h1M14 12h1M9 16h1M14 16h1"/></svg>'
+  },
+  {
+    id: "fashion", cam: "CAM 04", name: "Fashion & Lifestyle",
+    headline: "Fashion shoots with an edge",
+    desc: "Lifestyle and fashion content with a look, not just a look-book.",
+    longDesc: "Editorial-style shoots for apparel brands, boutiques, and personal labels — a look with attitude, not just a catalogue shot.",
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a2 2 0 1 1 2 2c-.3.3-.6.5-1 .8"/><path d="M12 6c0 .8.6 1.2 1.3 1.7l7 4.8a1.2 1.2 0 0 1-.7 2.2H4.4a1.2 1.2 0 0 1-.7-2.2l7-4.8C11.4 7.2 12 6.8 12 6Z"/><path d="M5 19h14"/></svg>'
+  },
+  {
+    id: "branding", cam: "CAM 05", name: "Personal Branding",
+    headline: "Look like the expert you are",
+    desc: "Personal branding shoots for founders and professionals who need to be taken seriously online.",
+    longDesc: "Portraits and short-form video built for founders, consultants, and creators who need to look credible across LinkedIn, decks, and press.",
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>'
+  },
+  {
+    id: "realestate", cam: "CAM 06", name: "Real Estate Media",
+    headline: "Listings that get booked faster",
+    desc: "Real estate photo and video that gets a listing noticed before the open house.",
+    longDesc: "Photo and video packages for listings — walkthroughs and exteriors shot to get a property noticed before the open house.",
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/></svg>'
+  }
+];
+
+// ===== Mobile nav toggle =====
+function initNavToggle() {
+  const toggle = document.getElementById("navToggle");
+  const links = document.getElementById("navLinks");
+  if (!toggle || !links) return;
+  toggle.addEventListener("click", () => {
+    links.classList.toggle("mobile-open");
+  });
+}
+
+// ===== Scroll reveal ("power on" effect) =====
+function initScrollReveal() {
+  const targets = document.querySelectorAll(".reveal");
+  if (!targets.length) return;
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduceMotion) {
+    targets.forEach(t => t.classList.add("revealed"));
+    return;
+  }
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("revealed");
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.15 });
+  targets.forEach(t => observer.observe(t));
+}
+
+// ===== Ticking timecode (decorative, broadcast monitor readout) =====
+function initTimecode() {
+  const tcEls = document.querySelectorAll(".tc");
+  if (!tcEls.length) return;
+  const start = Date.now();
+  function pad(n) { return String(n).padStart(2, "0"); }
+  setInterval(() => {
+    const elapsed = Date.now() - start;
+    const totalFrames = Math.floor(elapsed / (1000 / 24));
+    const ff = totalFrames % 24;
+    const totalSec = Math.floor(totalFrames / 24);
+    const ss = totalSec % 60;
+    const mm = Math.floor(totalSec / 60) % 60;
+    const hh = Math.floor(totalSec / 3600);
+    const tc = `${pad(hh)}:${pad(mm)}:${pad(ss)}:${pad(ff)}`;
+    tcEls.forEach(el => el.textContent = tc);
+  }, 1000 / 24);
+}
+
+// ===== Waveform bars — slow idle animation blended with scroll position =====
+function initWaveform() {
+  const wf = document.getElementById("waveform");
+  if (!wf) return;
+  const bars = [];
+  for (let i = 0; i < 48; i++) {
+    const bar = document.createElement("div");
+    bar.className = "bar";
+    wf.appendChild(bar);
+    bars.push(bar);
+  }
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduceMotion) {
+    bars.forEach((bar, i) => { bar.style.height = (8 + (i % 5) * 3) + "px"; });
+    return;
+  }
+  function animateWaveform(t) {
+    const scrollY = window.scrollY || 0;
+    bars.forEach((bar, i) => {
+      const phase = t * 0.0004 + scrollY * 0.01 + i * 0.35;
+      const h = 6 + (Math.sin(phase) + 1) * 12;
+      bar.style.height = h + "px";
+    });
+    requestAnimationFrame(animateWaveform);
+  }
+  requestAnimationFrame(animateWaveform);
+}
+
+// ===== Monitor wall grid (used on Home teaser + could be reused elsewhere) =====
+function initWallGrid() {
+  const gridEl = document.getElementById("wallGrid");
+  if (!gridEl) return;
+  const panelEl = document.getElementById("wallPanel");
+
+  SERVICES.forEach((s, i) => {
+    const item = document.createElement("div");
+    item.className = "monitor reveal" + (i === 0 ? " active" : "");
+    item.dataset.id = s.id;
+    item.innerHTML = `
+      <div class="mtop"><span class="tally-dot${i === 0 ? ' on' : ''}"></span><span class="mono">${s.cam}</span><span class="tc mono">00:00:00:00</span></div>
+      <div class="mscreen">${s.icon}<span class="sname">${s.name}</span></div>
+    `;
+    item.addEventListener("click", () => selectWallService(s.id));
+    gridEl.appendChild(item);
+  });
+
+  function renderPanel(s) {
+    if (!panelEl) return;
+    panelEl.innerHTML = `
+      <h3>${s.headline}</h3>
+      <p>${s.desc}</p>
+      <a href="contact.html?service=${encodeURIComponent(s.name)}" class="btn-rec">Quote this shoot</a>
+    `;
+  }
+
+  function selectWallService(id) {
+    document.querySelectorAll("#wallGrid .monitor").forEach(el => {
+      const isActive = el.dataset.id === id;
+      el.classList.toggle("active", isActive);
+      el.querySelector(".tally-dot").classList.toggle("on", isActive);
+    });
+    const s = SERVICES.find(x => x.id === id);
+    renderPanel(s);
+  }
+
+  selectWallService(SERVICES[0].id);
+  // re-run reveal for newly injected monitor nodes
+  initScrollReveal();
+}
+
+// ===== Contact page: quote form + WhatsApp send =====
+function initQuoteForm() {
+  const form = document.getElementById("quoteForm");
+  if (!form) return;
+  const serviceSelect = document.getElementById("service");
+
+  SERVICES.forEach(s => {
+    const opt = document.createElement("option");
+    opt.value = s.name;
+    opt.textContent = s.name;
+    serviceSelect.appendChild(opt);
+  });
+  const otherOpt = document.createElement("option");
+  otherOpt.value = "Something else";
+  otherOpt.textContent = "Something else";
+  serviceSelect.appendChild(otherOpt);
+
+  // Pre-fill from ?service= query param (used when arriving from Services/Home links)
+  const params = new URLSearchParams(window.location.search);
+  const preselect = params.get("service");
+  if (preselect) {
+    const match = Array.from(serviceSelect.options).find(o => o.value === preselect);
+    if (match) serviceSelect.value = preselect;
+  }
+
+  document.getElementById("sendBtn").addEventListener("click", () => {
+    const name = document.getElementById("name").value.trim();
+    const phone = document.getElementById("phone").value.trim();
+    const service = serviceSelect.value;
+    const budget = document.getElementById("budget").value;
+    const message = document.getElementById("message").value.trim();
+
+    if (!name || !phone) {
+      alert("Please add your name and phone number so we can reach you.");
+      return;
+    }
+
+    const text = `Hi Shot Okay Films, I'd like a quote.%0A%0AName: ${encodeURIComponent(name)}%0APhone: +91 ${encodeURIComponent(phone)}%0AService: ${encodeURIComponent(service)}%0ABudget: ${encodeURIComponent(budget)}${message ? "%0ANotes: " + encodeURIComponent(message) : ""}`;
+
+    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${text}`, "_blank");
+  });
+}
+
+// ===== Init everything on load =====
+document.addEventListener("DOMContentLoaded", () => {
+  initNavToggle();
+  initWallGrid();
+  initQuoteForm();
+  initTimecode();
+  initWaveform();
+  initScrollReveal();
+});
